@@ -77,6 +77,7 @@ jobs:
           - rockylinux:8
           - fedora:45
           - fedora:44
+          - alpine:3.25
           - alpine:3.24
           - alpine:3.23
           - alpine:3.22
@@ -111,17 +112,31 @@ jobs:
       # package.
       #
       - name: Set environments from secrets
+        env:
+          SECRET_OSTYPE_VARS_FILE:           ${{ secrets.OSTYPE_VARS_FILE }}
+          SECRET_BUILD_NUMBER:               ${{ secrets.BUILD_NUMBER }}
+          SECRET_DEVELOPER_FULLNAME:         ${{ secrets.DEVELOPER_FULLNAME }}
+          SECRET_DEVELOPER_EMAIL:            ${{ secrets.DEVELOPER_EMAIL }}
+          SECRET_FORCE_PUBLISH:              ${{ secrets.FORCE_PUBLISH }}
+          SECRET_USE_PACKAGECLOUD_REPO:      ${{ secrets.USE_PACKAGECLOUD_REPO }}
+          SECRET_PACKAGECLOUD_TOKEN:         ${{ secrets.PACKAGECLOUD_TOKEN }}
+          SECRET_PACKAGECLOUD_OWNER:         ${{ secrets.PACKAGECLOUD_OWNER }}
+          SECRET_PACKAGECLOUD_PUBLISH_REPO:  ${{ secrets.PACKAGECLOUD_PUBLISH_REPO }}
+          SECRET_PACKAGECLOUD_DOWNLOAD_REPO: ${{ secrets.PACKAGECLOUD_DOWNLOAD_REPO }}
+
         run: |
-          echo "ENV_OSTYPE_VARS_FILE=${{ secrets.OSTYPE_VARS_FILE }}"                     >> "${GITHUB_ENV}"
-          echo "ENV_BUILD_NUMBER=${{ secrets.BUILD_NUMBER }}"                             >> "${GITHUB_ENV}"
-          echo "ENV_DEVELOPER_FULLNAME=${{ secrets.DEVELOPER_FULLNAME }}"                 >> "${GITHUB_ENV}"
-          echo "ENV_DEVELOPER_EMAIL=${{ secrets.DEVELOPER_EMAIL }}"                       >> "${GITHUB_ENV}"
-          echo "ENV_FORCE_PUBLISH=${{ secrets.FORCE_PUBLISH }}"                           >> "${GITHUB_ENV}"
-          echo "ENV_USE_PACKAGECLOUD_REPO=${{ secrets.USE_PACKAGECLOUD_REPO }}"           >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_TOKEN=${{ secrets.PACKAGECLOUD_TOKEN }}"                 >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_OWNER=${{ secrets.PACKAGECLOUD_OWNER }}"                 >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_PUBLISH_REPO=${{ secrets.PACKAGECLOUD_PUBLISH_REPO }}"   >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_DOWNLOAD_REPO=${{ secrets.PACKAGECLOUD_DOWNLOAD_REPO }}" >> "${GITHUB_ENV}"
+          {
+            echo "ENV_OSTYPE_VARS_FILE=${SECRET_OSTYPE_VARS_FILE}"
+            echo "ENV_BUILD_NUMBER=${SECRET_BUILD_NUMBER}"
+            echo "ENV_DEVELOPER_FULLNAME=${SECRET_DEVELOPER_FULLNAME}"
+            echo "ENV_DEVELOPER_EMAIL=${SECRET_DEVELOPER_EMAIL}"
+            echo "ENV_FORCE_PUBLISH=${SECRET_FORCE_PUBLISH}"
+            echo "ENV_USE_PACKAGECLOUD_REPO=${SECRET_USE_PACKAGECLOUD_REPO}"
+            echo "ENV_PACKAGECLOUD_TOKEN=${SECRET_PACKAGECLOUD_TOKEN}"
+            echo "ENV_PACKAGECLOUD_OWNER=${SECRET_PACKAGECLOUD_OWNER}"
+            echo "ENV_PACKAGECLOUD_PUBLISH_REPO=${SECRET_PACKAGECLOUD_PUBLISH_REPO}"
+            echo "ENV_PACKAGECLOUD_DOWNLOAD_REPO=${SECRET_PACKAGECLOUD_DOWNLOAD_REPO}"
+          } >> "${GITHUB_ENV}"
 
       #
       # Run building and packaging helper
@@ -157,7 +172,7 @@ jobs:
         # <default tag flag>:   If you want to use the created Docker image as the default image, specify "default".
         #
         imageinfo:
-          - alpine:3.24,alpine:3.24,alpine,default
+          - alpine:3.25,alpine:3.25,alpine,default
           - ubuntu:26.04,ubuntu:26.04,ubuntu
 
     #
@@ -209,15 +224,27 @@ jobs:
       # DOCKER_HUB_USERNAME and DOCKER_HUB_ACCESSTOKEN is required to read and push docker images!
       #
       - name: Set docker image build environments from secrets
+        env:
+          TMPENV_DOCKER_IMAGE_INFO:          ${{ matrix.imageinfo }}
+          TMPENV_IMAGE_NAMES:                "k2hash,k2hash-dev"
+          SECRET_IMAGEVAR_FILE:              ${{ secrets.IMAGETYPE_VARS_FILE }}
+          SECRET_DOCKER_HUB_ORG:             ${{ secrets.DOCKER_HUB_ORG }}
+          SECRET_FORCE_PUSH:                 ${{ secrets.FORCE_DOCKER_PUSH }}
+          SECRET_USE_PACKAGECLOUD_REPO:      ${{ secrets.USE_PACKAGECLOUD_REPO }}
+          SECRET_PACKAGECLOUD_OWNER:         ${{ secrets.PACKAGECLOUD_OWNER }}
+          SECRET_PACKAGECLOUD_DOWNLOAD_REPO: ${{ secrets.PACKAGECLOUD_DOWNLOAD_REPO }}
+
         run: |
-          echo "ENV_DOCKER_IMAGE_INFO=${{ matrix.imageinfo }}"                            >> "${GITHUB_ENV}"
-          echo "ENV_IMAGE_NAMES=k2hash,k2hash-dev"                                        >> "${GITHUB_ENV}"
-          echo "ENV_IMAGEVAR_FILE=${{ secrets.IMAGETYPE_VARS_FILE }}"                     >> "${GITHUB_ENV}"
-          echo "ENV_DOCKER_HUB_ORG=${{ secrets.DOCKER_HUB_ORG }}"                         >> "${GITHUB_ENV}"
-          echo "ENV_FORCE_PUSH=${{ secrets.FORCE_DOCKER_PUSH }}"                          >> "${GITHUB_ENV}"
-          echo "ENV_USE_PACKAGECLOUD_REPO=${{ secrets.USE_PACKAGECLOUD_REPO }}"           >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_OWNER=${{ secrets.PACKAGECLOUD_OWNER }}"                 >> "${GITHUB_ENV}"
-          echo "ENV_PACKAGECLOUD_DOWNLOAD_REPO=${{ secrets.PACKAGECLOUD_DOWNLOAD_REPO }}" >> "${GITHUB_ENV}"
+          {
+            echo "ENV_DOCKER_IMAGE_INFO=${TMPENV_DOCKER_IMAGE_INFO}"
+            echo "ENV_IMAGE_NAMES=${TMPENV_IMAGE_NAMES}"
+            echo "ENV_IMAGEVAR_FILE=${SECRET_IMAGEVAR_FILE}"
+            echo "ENV_DOCKER_HUB_ORG=${SECRET_DOCKER_HUB_ORG}"
+            echo "ENV_FORCE_PUSH=${SECRET_FORCE_PUSH}"
+            echo "ENV_USE_PACKAGECLOUD_REPO=${SECRET_USE_PACKAGECLOUD_REPO}"
+            echo "ENV_PACKAGECLOUD_OWNER=${SECRET_PACKAGECLOUD_OWNER}"
+            echo "ENV_PACKAGECLOUD_DOWNLOAD_REPO=${SECRET_PACKAGECLOUD_DOWNLOAD_REPO}"
+          } >> "${GITHUB_ENV}"
 
       #
       # Run building and pushing
