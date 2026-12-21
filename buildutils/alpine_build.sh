@@ -68,6 +68,24 @@ MAKE_VARIABLES_TOOL="${SRCTOP}/buildutils/make_variables.sh"
 PRGNAME_NOEXT=$(echo "${PRGNAME}" | sed -e 's/[\.].*$//g' | tr -d '\n')
 EXTRA_COPY_FILES_CONF="${MYSCRIPTDIR}/${PRGNAME_NOEXT}_copy.conf"
 
+# [NOTE]
+# Starting with Alpine v3.25, the ${HOME}/.abuild directory is no longer
+# the default for abuild(in line with the XDG Base Directory specification).
+#
+# The system checks for this directory in the following order:
+# (1) If the ABUILD_USERDIR environment variable is explicitly set, that
+#     path is used.
+# (2) If the legacy ${HOME}/.abuild directory already exists, it is used
+#     for backward compatibility.
+# (3) If neither of the above applies, ${XDG_CONFIG_HOME:-$HOME/.config}/abuild
+#     is used.
+#
+# Therefore, to maintain backward compatibility, we will set the ABUILD_USERDIR
+# environment variable to `${HOME}/.abuild`.
+#
+ABUILD_USERDIR="${APKBUILD_CONFIG_DIR}"
+export ABUILD_USERDIR
+
 #---------------------------------------------------------------
 # Utility functions
 #---------------------------------------------------------------

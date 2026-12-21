@@ -1097,6 +1097,25 @@ if [ "${CI_DO_PUBLISH}" -eq 1 ]; then
 		#
 		# Case for Alpine
 		#
+
+		# [NOTE]
+		# Starting from Alpine 3.25, Ruby has been updated to 4.0.x.
+		# In this Ruby version, benchmark is no longer part of the default gems.
+		# As a result, running the package_cloud package fails during publishing
+		# because benchmark cannot be found.
+		# To work around this issue, we install benchmark before installing the
+		# package_cloud package. Although Alpine 3.24 and earlier use Ruby 3.4.x
+		# and are not affected, we install benchmark in those versions as well
+		# for consistency.
+		#
+		# This is a temporary workaround and will no longer be needed once package
+		# cloud resolves this issue.(Keeping it won't cause any harm, so we will
+		# remove it after verifying the fix.)
+		#
+		if ({ RUNCMD "${GEM_BIN}" "${GEM_INSTALL_CMD}" benchmark || echo > "${PIPEFAILURE_FILE}"; } | sed -e 's/^/    /g') && rm "${PIPEFAILURE_FILE}" >/dev/null 2>&1; then
+			PRNWARN "Failed to install benchmark gem package for package_cloud tool, but continue..."
+		fi
+
 		if ({ RUNCMD "${GEM_BIN}" "${GEM_INSTALL_CMD}" package_cloud || echo > "${PIPEFAILURE_FILE}"; } | sed -e 's/^/    /g') && rm "${PIPEFAILURE_FILE}" >/dev/null 2>&1; then
 			PRNERR "Failed to install packagecloud.io upload tools"
 			exit 1
